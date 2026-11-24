@@ -156,7 +156,7 @@ public class LoginRegisterController {
 
     private void switchToMainWindow() {
         try {
-            FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("FXML/SecondMainW.fxml"));
+            FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("FXML/mainWindow.fxml"));
             Parent root = fxmlLoader.load();
 
             Stage stage = new Stage();

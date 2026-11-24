@@ -12,4 +12,6 @@ module com.example.steganographyapp {
 
     opens com.example.steganographyapp to javafx.fxml;
     exports com.example.steganographyapp;
+    exports com.example.steganographyapp.controller;
+    opens com.example.steganographyapp.controller to javafx.fxml;
 }

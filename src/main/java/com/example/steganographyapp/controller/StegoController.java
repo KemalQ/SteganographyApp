@@ -1,4 +1,4 @@
-package com.example.steganographyapp;
+package com.example.steganographyapp.controller;
 
 import com.example.steganographyapp.service.Impl.ImageProcessingImpl;
 import com.example.steganographyapp.service.Impl.MethodEmbeddingImpl;
@@ -97,6 +97,10 @@ public class StegoController {
     @FXML private Label imageTypeLabel;
     @FXML private Label imageDimensionsLabel;
 
+    @FXML private Label decodeImageNameLabel;
+    @FXML private Label decodeImageSizeLabel;
+    @FXML private Label decodeImageDimensionsLabel;
+
     @FXML private Label progressLabel;
     @FXML private ProgressBar progressBar;
     @FXML private Label memoryLabel;
@@ -115,40 +119,30 @@ public class StegoController {
 
     //TODO ENCODE
     @FXML
-    public void openImage(ActionEvent event) {//completed
-        FileChooser fileChooser = new FileChooser();//новое окно для выбора
-        fileChooser.setTitle("Open Image Files");
-        fileChooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg"));//png tur dosya secimi
-        File selectedFile = fileChooser.showOpenDialog(stage);// .png formatlı resimleri gösteriyor
-
-        if (selectedFile != null) {
-
-            image = new Image(selectedFile.toURI().toString());
-            originalImageView.setImage(image);
-            width = (int) image.getWidth();
-            height = (int) image.getHeight();
-            name = selectedFile.getName();
-            imageNameLabel.setText("Name: " + name);
-            imageSizeLabel.setText("Size: " + width + "x" + height + "px");
-
-            long bytes = selectedFile.length();
-            double megabytes = bytes / (1024.0 * 1024.0);
-            imageSizeLabel.setText("Size: " + megabytes + " MB");
-
-
-        }
+    public void openEncodeImage(ActionEvent event) {//completed
+        File selectedFile = fileChooser();
+        loadImageAndSetLabels(selectedFile, originalImageView, imageNameLabel, imageSizeLabel, imageDimensionsLabel);
     }//completed
+
+
     @FXML
     private void handleImageViewClick(MouseEvent event) {
         //openImage(event);
     }
 
     @FXML
-    public void setClearImageButton(ActionEvent event) {//completed
+    public void setClearEncodeImageButton(ActionEvent event) {//completed
         if (originalImageView.getImage() != null) {
             setDefaultImage(true);
+            setDefaultLabels(imageNameLabel, imageSizeLabel, imageDimensionsLabel);
         }
+    }
+
+    private void setDefaultLabels(Label imageNameLabel, Label imageSizeLabel, Label imageDimensionsLabel) {
+        imageNameLabel.setText("");
+        imageSizeLabel.setText("");
+        imageDimensionsLabel.setText("");
+        encodedImageView.setImage(null);
     }
 
     @FXML
@@ -284,35 +278,17 @@ public class StegoController {
     }
 
     //TODO DECODE
+    @FXML
     public void openDecodeImage(ActionEvent event) {//completed
-        FileChooser fileChooser = new FileChooser();//новое окно для выбора
-        fileChooser.setTitle("Open Image Files");
-        fileChooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg,", "*.jpeg"));//png tur dosya secimi
-        File selectedFile = fileChooser.showOpenDialog(stage);// .png formatlı resimleri gösteriyor
-
-        if (selectedFile != null) {
-
-            image = new Image(selectedFile.toURI().toString());
-            decodeImageView.setImage(image);
-            width = (int) image.getWidth();
-            height = (int) image.getHeight();
-            name = selectedFile.getName();
-            imageNameLabel.setText("Name: " + name);
-            imageSizeLabel.setText("Size: " + width + "x" + height + "px");
-
-            long bytes = selectedFile.length();
-            double megabytes = bytes / (1024.0 * 1024.0);
-            imageSizeLabel.setText("Size: " + megabytes + " MB");
-
-
-        }
+        File selectedFile = fileChooser();
+        loadImageAndSetLabels(selectedFile, decodeImageView, decodeImageNameLabel, decodeImageSizeLabel, decodeImageDimensionsLabel);
     }//completed
 
     @FXML
     public void setClearDecodeImageButton(ActionEvent event) {
         if (decodeImageView.getImage() != null) {
             setDefaultImage(false);
+            setDefaultLabels(decodeImageNameLabel, decodeImageSizeLabel, decodeImageDimensionsLabel);
         }
     }//completed
 
@@ -399,5 +375,35 @@ public class StegoController {
         bytePointer.get(bytes);
 
         return new Image(new ByteArrayInputStream(bytes));
+    }
+
+    private File fileChooser(){
+        FileChooser fileChooser = new FileChooser();//новое окно для выбора
+        fileChooser.setTitle("Open Image Files");
+        fileChooser.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg"));//png tur dosya secimi
+        return fileChooser.showOpenDialog(stage);
+    }
+
+    private void loadImageAndSetLabels(File selectedFile, ImageView imageView, Label nameLabel, Label sizeLabel, Label dimensionsLabel) {
+        if (selectedFile != null) {
+            image = new Image(selectedFile.toURI().toString());
+            imageView.setImage(image);
+            width = (int) image.getWidth();
+            height = (int) image.getHeight();
+            name = selectedFile.getName();
+
+            if (nameLabel != null) {
+                nameLabel.setText("Name: " + name);
+            }
+            if (dimensionsLabel != null) {
+                dimensionsLabel.setText("Dimensions: " + width + "x" + height + "px");
+            }
+            if (sizeLabel != null) {
+                long bytes = selectedFile.length();
+                double megabytes = bytes / (1024.0 * 1024.0);
+                sizeLabel.setText("Size: " + megabytes + " MB");
+            }
+        }
     }
 }

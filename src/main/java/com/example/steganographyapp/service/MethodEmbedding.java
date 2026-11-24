@@ -9,6 +9,4 @@ public interface MethodEmbedding {
     public List<double[][]> embeddingMethodOne(List<double[][]> arrayOfBlocks, String text);
 
     public String extractingMethodOne(List<double[][]> arrayOfBlocks);
-
-
 }

@@ -51,7 +51,7 @@ public class KohJaoImpl implements KohJao {
 
     /**
      * exctract one bit from 8x8 block.
-     * @param //block блок пикселей 8x8
+     * param block блок пикселей 8x8
      * @return extracted bit (true = 1, false = 0) or null if impossible to extract
      */
     public Boolean extractBitFromBlock(double[][] blockIn) {
