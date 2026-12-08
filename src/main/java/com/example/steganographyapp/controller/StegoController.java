@@ -1,8 +1,11 @@
 package com.example.steganographyapp.controller;
 
+import com.example.steganographyapp.service.ImageProcessing;
 import com.example.steganographyapp.service.Impl.ImageProcessingImpl;
 import com.example.steganographyapp.service.Impl.MethodEmbeddingImpl;
 import com.example.steganographyapp.service.Impl.SecureRandomStringGeneratorImpl;
+import com.example.steganographyapp.service.Impl.StegoServiceImpl;
+import com.example.steganographyapp.service.StegoService;
 import com.example.steganographyapp.utils.InputValidator;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -114,9 +117,9 @@ public class StegoController {
     private WritableImage outputimage;
     private Mat processedImage;
 
-    private final ImageProcessingImpl imageProcessing = new ImageProcessingImpl();//TODO delete final
-    private final MethodEmbeddingImpl methodEmbedding = new MethodEmbeddingImpl();//TODO delete final
-    private final SecureRandomStringGeneratorImpl secureRandomStringGenerator = new SecureRandomStringGeneratorImpl();//TODO delete final
+    private final ImageProcessing imageProcessing = new ImageProcessingImpl();
+    private final StegoService stegoService = new StegoServiceImpl(imageProcessing, new MethodEmbeddingImpl());
+    private final SecureRandomStringGeneratorImpl secureRandomStringGenerator = new SecureRandomStringGeneratorImpl();
     private final InputValidator inputValidator = new InputValidator();
     //TODO ENCODE
     @FXML
@@ -176,20 +179,15 @@ public class StegoController {
             return;
         }
 
-        Mat mat = imageProcessing.photoToMat(imageFile.getAbsolutePath());
-        Mat blueChannel = imageProcessing.getBlueChannel(mat);
-        double[][] array = imageProcessing.matToDoubleArray(blueChannel);
-        List<double[][]> arrayOfBlocks = imageProcessing.splitIntoArrayOfBlocks(array);
-        arrayOfBlocks = methodEmbedding.embeddingMethodOne(arrayOfBlocks, textToHideArea.getText());
-        double[][] imageArray = imageProcessing.mergeFromArrayOfBlocks(arrayOfBlocks, array.length, array[0].length);
-        Mat modifiedBlue = imageProcessing.doubleArrayToMat2(imageArray);
-        Mat finalImage = imageProcessing.replaceBlueChannel(mat, modifiedBlue);
+        try {
+            this.processedImage = stegoService.encodeImage(imageFile.getAbsolutePath(), textToHideArea.getText());
+            encodeStatusLabel.setText("Image encoded successfully. Click Save to save the file.");
 
-        this.processedImage = finalImage;
-        encodeStatusLabel.setText("Image encoded successfully. Click Save to save the file.");
-
-        if (processedImage != null){
-            encodedImageView.setImage(imageProcessing.matToImage(processedImage));
+            if (processedImage != null){
+                encodedImageView.setImage(imageProcessing.matToImage(processedImage));
+            }
+        } catch (Exception e) {
+            encodeStatusLabel.setText("Error encoding image: " + e.getMessage());
         }
     }
 
@@ -269,27 +267,26 @@ public class StegoController {
         }
 
         File imageFileDecode;
-            try {
-                imageFileDecode = new File(new URI(image.getUrl()));
-            } catch (URISyntaxException e) {
-                decodeStatusLabel.setText("Invalid image URL format.");
-                return;
-            }
-
-            Mat matDecode = imageProcessing.photoToMat(imageFileDecode.getAbsolutePath());// returns mat object
-            Mat blueChannelDecode = imageProcessing.getBlueChannel(matDecode);//returns blue channel
-            double[][] arrayDecode = imageProcessing.matToDoubleArray(blueChannelDecode);//returns double[][]
-            List<double[][]> arrayOfBlocksDecode = imageProcessing.splitIntoArrayOfBlocks(arrayDecode);
-            String decodedText = methodEmbedding.extractingMethodOne(arrayOfBlocksDecode);
-
-        if (decodedText == null || decodedText.isBlank()) {
-            decodeStatusLabel.setText("No hidden message found or failed to extract.");
-            extractedTextArea.clear();
-        } else {
-            extractedTextArea.setText(decodedText);
-            decodeStatusLabel.setText("Message successfully extracted.");
+        try {
+            imageFileDecode = new File(new URI(image.getUrl()));
+        } catch (URISyntaxException e) {
+            decodeStatusLabel.setText("Invalid image URL format.");
+            return;
         }
 
+        try {
+            String decodedText = stegoService.decodeImage(imageFileDecode.getAbsolutePath());
+
+            if (decodedText == null || decodedText.isBlank()) {
+                decodeStatusLabel.setText("No hidden message found or failed to extract.");
+                extractedTextArea.clear();
+            } else {
+                extractedTextArea.setText(decodedText);
+                decodeStatusLabel.setText("Message successfully extracted.");
+            }
+        } catch (Exception e) {
+            decodeStatusLabel.setText("Error decoding image: " + e.getMessage());
+        }
     }
 
     @FXML

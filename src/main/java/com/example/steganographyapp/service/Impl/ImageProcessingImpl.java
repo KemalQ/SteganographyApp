@@ -1,15 +1,19 @@
 package com.example.steganographyapp.service.Impl;
 
 import com.example.steganographyapp.service.ImageProcessing;
+import javafx.scene.image.Image;
 import lombok.Data;
 import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
+import org.bytedeco.javacpp.BytePointer;
 import org.bytedeco.javacpp.indexer.UByteRawIndexer;
+import org.bytedeco.opencv.global.opencv_imgcodecs;
 import org.bytedeco.opencv.opencv_core.Mat;
 import org.bytedeco.opencv.opencv_core.MatVector;
 import org.bytedeco.opencv.opencv_core.Rect;
 import org.jtransforms.dct.DoubleDCT_2D;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -47,6 +51,17 @@ public class ImageProcessingImpl implements ImageProcessing {
         } catch (IOException e) {
             throw new RuntimeException("Не удалось прочитать файл: " + filePath, e);
         }
+    }
+
+    @Override
+    public Image matToImage(Mat mat) {
+        BytePointer bytePointer = new BytePointer();
+        opencv_imgcodecs.imencode(".png", mat, bytePointer);
+
+        byte[] bytes = new byte[(int)bytePointer.limit()];
+        bytePointer.get(bytes);
+
+        return new Image(new ByteArrayInputStream(bytes));
     }
 
     public Mat cropToMultipleOf8(Mat image) {//TODO добавить к основному модулю
